@@ -1,0 +1,60 @@
+.ui-button {
+  border: 1px solid transparent;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 500;
+  font-size: 13px;
+  padding: 10px 16px;
+  transition: background 0.15s, opacity 0.15s;
+  line-height: 1.4;
+}
+.ui-button--primary {
+  background: #315e4c;
+  color: #fff;
+}
+.ui-button--primary:hover:not(:disabled) {
+  background: #234d3c;
+}
+.ui-button--secondary {
+  border-color: #d9e2d3;
+  background: #fff;
+  color: #617951;
+}
+.ui-button--danger {
+  background: #b94c47;
+  color: white;
+}
+.ui-button--ghost {
+  background: transparent;
+  color: #5f7f4f;
+}
+.ui-button--sm {
+  font-size: 11px;
+  padding: 7px 11px;
+}
+.ui-button--lg {
+  font-size: 15px;
+  padding: 13px 22px;
+}
+.ui-button:disabled {
+  opacity: 0.45;
+}
+.ui-button svg {
+  flex-shrink: 0;
+}
+.spinner {
+  width: 13px;
+  height: 13px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

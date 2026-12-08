@@ -1,0 +1,7 @@
+{
+  "codeConnect": {
+    "include": ["src/components/Button/Button.figma.ts"],
+    "label": "React",
+    "language": "jsx"
+  }
+}

@@ -1,0 +1,30 @@
+.ui-field {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 290px);
+  font-size: 12px;
+}
+.ui-field label {
+  color: #637657;
+  font-weight: 500;
+}
+.ui-field input {
+  border: 1px solid #d8e1cf;
+  border-radius: 7px;
+  padding: 11px 12px;
+  width: 100%;
+  color: #506343;
+  background: #fff;
+  font-size: 12px;
+}
+.ui-field input::placeholder {
+  color: #abb39f;
+}
+.ui-field input:disabled {
+  background: #f0f3eb;
+  color: #9fa994;
+}
+.ui-field small {
+  font-size: 10px;
+  color: #9ba68d;
+}

@@ -1,0 +1,40 @@
+{
+  "templateFile": "./icons.figma.batch.ts",
+  "components": [
+    {
+      "url": "FIGMA_ICON_SEARCH_URL",
+      "component": "IconSearch",
+      "source": "src/components/Icon/icons/IconSearch.tsx"
+    },
+    {
+      "url": "FIGMA_ICON_CHECK_URL",
+      "component": "IconCheck",
+      "source": "src/components/Icon/icons/IconCheck.tsx"
+    },
+    {
+      "url": "FIGMA_ICON_STAR_URL",
+      "component": "IconStar",
+      "source": "src/components/Icon/icons/IconStar.tsx"
+    },
+    {
+      "url": "FIGMA_ICON_PLUS_URL",
+      "component": "IconPlus",
+      "source": "src/components/Icon/icons/IconPlus.tsx"
+    },
+    {
+      "url": "FIGMA_ICON_ARROWRIGHT_URL",
+      "component": "IconArrowRight",
+      "source": "src/components/Icon/icons/IconArrowRight.tsx"
+    },
+    {
+      "url": "FIGMA_ICON_X_URL",
+      "component": "IconX",
+      "source": "src/components/Icon/icons/IconX.tsx"
+    },
+    {
+      "url": "FIGMA_ICON_INFO_URL",
+      "component": "IconInfo",
+      "source": "src/components/Icon/icons/IconInfo.tsx"
+    }
+  ]
+}

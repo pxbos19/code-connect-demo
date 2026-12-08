@@ -1,0 +1,278 @@
+{
+  "scope": "6 类简单组件的入门练习；Dialog 属性参考 SDS，Icon 使用 SDS 图标，Tag 按自有设计稿的属性配置。",
+  "sources": [
+    "https://developers.figma.com/docs/code-connect/template-api/",
+    "https://developers.figma.com/docs/code-connect/template-files/",
+    "https://developers.figma.com/docs/code-connect/batch-files/",
+    "https://developers.figma.com/docs/code-connect/cli-reference/",
+    "https://github.com/figma/sds"
+  ],
+  "components": [
+    {
+      "name": "Button",
+      "title": "按钮",
+      "description": "文字、变体、布尔开关与实例替换"
+    },
+    {
+      "name": "Dialog",
+      "title": "对话框",
+      "description": "普通 React 对话框，属性参考 SDS"
+    },
+    {
+      "name": "Input",
+      "title": "输入框",
+      "description": "原始属性读取与数字转换"
+    },
+    {
+      "name": "Tag",
+      "title": "标签",
+      "description": "浅色 / 实色、八种颜色与文字"
+    },
+    {
+      "name": "Switch",
+      "title": "开关",
+      "description": "受控状态与交互回调"
+    },
+    {
+      "name": "Icon",
+      "title": "图标",
+      "description": "SDS 独立 SVG 图标与尺寸"
+    }
+  ],
+  "features": [
+    {
+      "id": "properties",
+      "title": "文本、枚举、布尔属性",
+      "examples": [
+        "Button",
+        "Input",
+        "Switch",
+        "Tag"
+      ]
+    },
+    {
+      "id": "swap",
+      "title": "按钮中替换 SDS 图标",
+      "examples": [
+        "ButtonSwap"
+      ]
+    },
+    {
+      "id": "nested",
+      "title": "对话框设计结构与属性映射",
+      "examples": [
+        "Dialog",
+        "DialogBody"
+      ]
+    },
+    {
+      "id": "icons",
+      "title": "SDS 独立图标",
+      "examples": [
+        "Icon"
+      ]
+    },
+    {
+      "id": "batch",
+      "title": "共享模板批量连接",
+      "examples": [
+        "BatchIcons"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "Button",
+      "component": "Button",
+      "title": "属性映射",
+      "file": "src/components/Button/Button.figma.ts",
+      "kind": "react",
+      "description": "设计属性改变，生成代码中的 label、variant、size、disabled 和 loading 随之改变。",
+      "apis": [
+        "getString",
+        "getEnum",
+        "getBoolean",
+        "figma.code",
+        "imports",
+        "metadata.nestable"
+      ],
+      "properties": [
+        "Label · TEXT",
+        "Variant · VARIANT · Primary / Secondary / Danger / Ghost",
+        "Size · VARIANT · Small / Medium / Large",
+        "Disabled · BOOLEAN",
+        "Loading · BOOLEAN"
+      ],
+      "layers": [],
+      "requires": []
+    },
+    {
+      "id": "ButtonSwap",
+      "component": "Button",
+      "title": "实例替换",
+      "file": "src/components/Button/ButtonSwap.figma.ts",
+      "kind": "react",
+      "description": "按钮前缀是可替换实例。由子实例的模板产生代码，替换后跟随实际组件变化。",
+      "apis": [
+        "getInstanceSwap",
+        "executeTemplate",
+        "条件属性"
+      ],
+      "properties": [
+        "Label · TEXT",
+        "Show Icon · BOOLEAN",
+        "Icon · INSTANCE_SWAP · 练习时在 SDS 图标实例间替换"
+      ],
+      "layers": [
+        "Icon 绑定到实例替换属性，不依赖图层当前名称"
+      ],
+      "requires": [
+        "Icon"
+      ]
+    },
+    {
+      "id": "Input",
+      "component": "Input",
+      "title": "原始属性与数字",
+      "file": "src/components/Input/Input.figma.ts",
+      "kind": "react",
+      "description": "将文本属性 Max Length 转为 React 的数字属性。空值和非法数字会使用 40。",
+      "apis": [
+        "getPropertyValue",
+        "getString",
+        "getBoolean",
+        "数值转换"
+      ],
+      "properties": [
+        "Label · TEXT",
+        "Placeholder · TEXT",
+        "Max Length · TEXT · 40",
+        "Disabled · BOOLEAN"
+      ],
+      "layers": [],
+      "requires": []
+    },
+    {
+      "id": "Switch",
+      "component": "Switch",
+      "title": "布尔状态",
+      "file": "src/components/Switch/Switch.figma.ts",
+      "kind": "react",
+      "description": "生成 checked 状态和可用的回调示例。设计属性描述状态，交互业务逻辑由代码实现。",
+      "apis": [
+        "getBoolean",
+        "getString",
+        "受控属性"
+      ],
+      "properties": [
+        "Label · TEXT",
+        "Checked · BOOLEAN",
+        "Disabled · BOOLEAN"
+      ],
+      "layers": [],
+      "requires": []
+    },
+    {
+      "id": "Tag",
+      "component": "Tag",
+      "title": "类型、颜色与文字",
+      "file": "src/components/Tag/Tag.figma.ts",
+      "kind": "react",
+      "description": "对应设计稿的“类型”“颜色”“label”：2 种类型 × 8 种颜色，使用一份模板。",
+      "apis": [
+        "getEnum",
+        "getString",
+        "figma.code"
+      ],
+      "properties": [
+        "类型 · VARIANT · 浅色 / 实色",
+        "颜色 · VARIANT · 主色 / 绿色 / 红色 / 橙色 / 灰色 / 紫色 / 蓝色 / 黄色",
+        "label · TEXT"
+      ],
+      "layers": [],
+      "requires": []
+    },
+    {
+      "id": "Dialog",
+      "component": "Dialog",
+      "title": "SDS 设计稿的外层节点",
+      "file": "src/components/Dialog/Dialog.figma.ts",
+      "kind": "react",
+      "description": "读取设计稿中的 Dialog Body，生成同一个简单 Dialog 组件的使用代码。",
+      "apis": [
+        "findInstance",
+        "executeTemplate",
+        "嵌套模板"
+      ],
+      "properties": [],
+      "layers": [
+        "设计稿结构：Dialog → Dialog Body；代码端只有一个 Dialog 组件"
+      ],
+      "requires": [
+        "DialogBody"
+      ]
+    },
+    {
+      "id": "DialogBody",
+      "component": "Dialog",
+      "title": "标题、正文与类型",
+      "file": "src/components/Dialog/DialogBody.figma.ts",
+      "kind": "react",
+      "description": "Type、Heading、Body 映射到 type、heading、body，按钮放在 actions 参数中。",
+      "apis": [
+        "getEnum",
+        "getString",
+        "findInstance",
+        "findLayers",
+        "executeTemplate"
+      ],
+      "properties": [
+        "Type · VARIANT · Card / Sheet",
+        "Heading · TEXT",
+        "Body · TEXT"
+      ],
+      "layers": [
+        "Dialog Body → Button Group → Button 实例",
+        "这里是普通嵌套组件，不要求设计提供 SLOT 属性"
+      ],
+      "requires": [
+        "Button"
+      ]
+    },
+    {
+      "id": "Icon",
+      "component": "Icon",
+      "title": "SDS 独立图标",
+      "file": "src/components/Icon/Icon.figma.ts",
+      "kind": "react",
+      "description": "以 IconSearch 为例，沿用 SDS 的独立图标组件 API；默认尺寸为 16。",
+      "apis": [
+        "figma.code",
+        "metadata.nestable"
+      ],
+      "properties": [],
+      "layers": [
+        "Search 图标可直接对应 IconSearch；这 7 个 SDS 源图标没有 Size 变体时不必添加"
+      ],
+      "requires": []
+    },
+    {
+      "id": "BatchIcons",
+      "component": "Icon",
+      "title": "SDS 图标批量模板",
+      "file": "src/components/Icon/icons.figma.batch.ts",
+      "kind": "batch",
+      "description": "沿用 SDS 的共享图标模板写法，保留 Search / Check / Star / Plus / ArrowRight / X / Info 七个常用图标。",
+      "apis": [
+        "figma.batch",
+        "getEnum",
+        "imports"
+      ],
+      "properties": [],
+      "layers": [
+        "每个图标独立填写真实节点链接；只有真实设计含 Size 变体时才设置 hasSizeVariants"
+      ],
+      "requires": []
+    }
+  ]
+}

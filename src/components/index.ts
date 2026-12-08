@@ -1,0 +1,7 @@
+export { Button } from './Button'
+export { Icon } from './Icon'
+export * from './Icon/icons'
+export { Tag } from './Tag'
+export { Input } from './Input'
+export { Switch } from './Switch'
+export { Dialog } from './Dialog'

@@ -1,0 +1,46 @@
+.ui-tag {
+  --tag-color: #315e4c;
+  --tag-background: #eaf1e9;
+  --tag-solid-text: #fff;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 5px;
+  font-size: 10px;
+  line-height: 1.5;
+  padding: 5px 8px;
+  white-space: nowrap;
+  color: var(--tag-color);
+  background: var(--tag-background);
+}
+.ui-tag--green {
+  --tag-color: #237b43;
+  --tag-background: #eaf5ed;
+}
+.ui-tag--red {
+  --tag-color: #c83e43;
+  --tag-background: #fcebed;
+}
+.ui-tag--orange {
+  --tag-color: #bf4f06;
+  --tag-background: #fff0e4;
+}
+.ui-tag--gray {
+  --tag-color: #586174;
+  --tag-background: #eef0f4;
+}
+.ui-tag--purple {
+  --tag-color: #7848b5;
+  --tag-background: #f2ebfb;
+}
+.ui-tag--blue {
+  --tag-color: #2261c6;
+  --tag-background: #eaf1ff;
+}
+.ui-tag--yellow {
+  --tag-color: #9a7100;
+  --tag-background: #fff8d9;
+}
+.ui-tag--solid {
+  color: var(--tag-solid-text);
+  background: var(--tag-color);
+}

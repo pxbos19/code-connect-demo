@@ -1,0 +1,50 @@
+.ui-switch-row {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  position: relative;
+  font-size: 12px;
+  color: #6a7f5c;
+  cursor: pointer;
+}
+.ui-switch-row input {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 32px;
+  height: 20px;
+  opacity: 0;
+  margin: 0;
+}
+.ui-switch-track {
+  height: 20px;
+  width: 33px;
+  border-radius: 12px;
+  background: #d4ddca;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  flex-shrink: 0;
+}
+.ui-switch-track > span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px #20341a22;
+  transition: transform 0.15s;
+}
+.ui-switch-row input:checked + .ui-switch-track {
+  background: #618554;
+}
+.ui-switch-row input:checked + .ui-switch-track > span {
+  transform: translateX(13px);
+}
+.ui-switch-row input:focus-visible + .ui-switch-track {
+  outline: 3px solid #9eb791;
+  outline-offset: 3px;
+}
+.ui-switch-row input:disabled ~ span {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

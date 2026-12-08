@@ -1,0 +1,7 @@
+export { IconSearch } from './IconSearch'
+export { IconCheck } from './IconCheck'
+export { IconStar } from './IconStar'
+export { IconPlus } from './IconPlus'
+export { IconArrowRight } from './IconArrowRight'
+export { IconX } from './IconX'
+export { IconInfo } from './IconInfo'

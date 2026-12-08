@@ -1,0 +1,63 @@
+/* Colors and tokens reference Figma SDS (MIT); component behavior is local. */
+.dialog {
+  display: none;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 32px;
+  width: min(512px, calc(100% - 32px));
+  max-width: none;
+  max-height: 90dvh;
+  overflow-y: auto;
+  border: 1px solid var(--sds-color-border-default-default);
+  border-radius: 8px;
+  background: var(--sds-color-background-default-default);
+  color: var(--sds-color-text-default-default);
+  box-shadow: var(--sds-effects-shadows-drop-shadow-400);
+}
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.dialog::backdrop {
+  background: #0006;
+}
+.dialog-type-sheet {
+  margin: auto 0 0;
+  width: 100%;
+  border-radius: 8px 8px 0 0;
+}
+.dialog-title {
+  margin: 0;
+  padding-right: 24px;
+  font-size: 22px;
+  font-weight: 600;
+}
+.dialog-description,
+.dialog-body {
+  font-size: 14px;
+  line-height: 1.7;
+}
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.dialog-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+}
+.dialog-close:hover {
+  background: var(--sds-color-background-default-secondary);
+}
