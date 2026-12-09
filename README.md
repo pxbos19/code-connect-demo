@@ -9,9 +9,9 @@
 | Dialog | 普通 React + 原生 dialog，属性参考 SDS，支持 Card / Sheet |
 | Icon | 移植 SDS 的 Icon 基础组件和 7 个常用 SVG 图标 |
 
-Dialog 只有一个组件：`type`（card / sheet）、`heading`、`body` 对应 SDS 设计属性；`open` 和 `onClose` 控制显示与关闭，`children` 和 `actions` 放内容与按钮。实现采用 React 和原生 `<dialog>`，不依赖第三方 UI 组件库。SDS 图标与样式变量的来源及 MIT 许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+Dialog 只有一个组件：`type`（card / sheet）、`heading`、`body`、`dismissible` 对应 SDS 设计属性；`open` 和 `onClose` 控制显示与关闭。`children` 放 Slot 内已关联的子组件，显示在标题和正文之后；`actions` 放默认按钮组。实现采用 React 和原生 `<dialog>`，不依赖第三方 UI 组件库。SDS 图标与样式变量的来源及 MIT 许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
-当前还没有关联或发布到真实 Figma；模板中的 `FIGMA_..._URL` 都是占位标记。
+Button、Dialog、Dialog Body 模板已填写真实 Figma 链接并加入配置。发布由你手动执行；其余组件仍使用 `FIGMA_..._URL` 占位标记。
 
 ## 1. 先运行组件页面
 
@@ -63,12 +63,16 @@ figma.cmd connect --help
 | `src/components/Button/Button.figma.ts` | 描述 Figma 属性如何生成按钮用法代码 |
 | `figma.config.json` | 告诉 CLI 读取哪个模板、显示什么语言 |
 
-`figma.config.json` 只保留以下内容，目前只读取 Button：
+`figma.config.json` 只读取已填写真实节点链接的 Button 和两个 Dialog 模板：
 
 ```json
 {
   "codeConnect": {
-    "include": ["src/components/Button/Button.figma.ts"],
+    "include": [
+      "src/components/Button/Button.figma.ts",
+      "src/components/Dialog/Dialog.figma.ts",
+      "src/components/Dialog/DialogBody.figma.ts"
+    ],
     "label": "React",
     "language": "jsx"
   }
@@ -85,7 +89,7 @@ figma.cmd connect --help
 
 接下来先准备 Figma Button 的属性和变体，再学习模板。真实接入时才需要节点链接、Token 和相应的 Figma 权限；以[官方要求](https://developers.figma.com/docs/code-connect/quickstart-guide/)为准。
 
-后续优先通过 Figma MCP + `figma-code-connect` Skill，读取真实设计组件和本地源码，再生成属性映射模板。当前模板只是预先准备的练习材料，仍使用占位链接。[官方 AI 工作流](https://developers.figma.com/docs/code-connect/quickstart-guide/#write-template-files-with-an-ai-coding-agent)
+后续优先通过 Figma MCP + `figma-code-connect` Skill，读取真实设计组件和本地源码，再生成属性映射模板。Button 和 Dialog 已完成本地关联，其余模板仍是使用占位链接的练习材料。[官方 AI 工作流](https://developers.figma.com/docs/code-connect/quickstart-guide/#write-template-files-with-an-ai-coding-agent)
 
 官方 `figma connect create "组件链接"` 也可以生成模板骨架，之后仍需填写组件用法。命令细节见[官方 CLI 文档](https://developers.figma.com/docs/code-connect/cli-reference/)。
 
@@ -105,11 +109,26 @@ npm.cmd test
 
 ## 进阶材料
 
-- `src/components/`：当前六类组件的参考模板；除了 Button，其余暂未加入 CLI 的读取范围。
+- `src/components/`：当前六类组件的参考模板；Button 和 Dialog 已加入 CLI 的读取范围。
 - [figma/CAPABILITIES.md](figma/CAPABILITIES.md)：能力与例子对照。
 - `figma/catalog.json`：每个练习的设计属性和图层要求，也是预览页面的数据源。
 
-SDS 设计稿的对话框使用 `Dialog → Dialog Body → Button Group → Button` 的嵌套结构。设计属性为 `Type`（Card / Sheet）、`Heading` 和 `Body`，模板将它们映射到单个 React Dialog 的 `type`、`heading`、`body` 参数。`open / onClose` 是代码端显示控制，不要求设计稿增加对应属性。
+本次对话框关联的两个节点是 `9:488`（本地 Dialog Body）和 `9:588`（本地 Dialog）。外层 Dialog 内部引用了 SDS 库的 Dialog 和 Dialog Body，内部 Body 与本地 `9:488` 是不同节点。因此外层模板使用 `findInstance('Dialog Body', { traverseInstances: true, path: ['Dialog'] })` 直接读取内部属性。
+
+| Figma 属性 | React 属性 |
+| --- | --- |
+| Type：Card / Sheet | type：card / sheet |
+| Heading | heading |
+| Body | body |
+| Dismissible | dismissible：控制关闭按钮和 Esc |
+| Slot：Card 内容区域中的已关联组件 | children |
+| Slot 2：Sheet 内容区域中的已关联组件 | children |
+
+模板通过 `getSlot(...).connectedInstances` 读取直接放在 Slot 内、已关联 Code Connect 的组件，再逐个调用 `executeTemplate()` 展开为 JSX。例如放入已关联的本地 Button，就会生成 `<Dialog ...><Button label="按钮" ... /></Dialog>`，并带上 Button 的导入语句。Slot 本身的粉色引用不再插入示例代码。
+
+默认标题和正文通过 `heading / body` 显示，默认 Button Group 的按钮通过 `actions` 保留；如果 Button Group 自己已在 Slot 中关联，则只展开一次。当前 SDS 自带的两个按钮尚未关联，仍显示为组件引用；后来放入的本地蓝色 Button 已有关联，可以展开。这个功能不会自动将普通文字、Frame 或未关联的任意组件转换为 JSX；嵌套内容应由对应子组件的模板继续展开。
+
+`open / onClose` 是代码端显示控制，不要求设计稿增加对应属性；示例中的回调由业务代码补充。
 
 Icon 使用独立组件，例如 `<IconSearch size="24" />`；默认尺寸为 `"16"`。React 代码支持设置尺寸，不代表设计端必须有 Size 变体。图标批量模板仅在真实设计存在尺寸变体时启用相应映射。
 

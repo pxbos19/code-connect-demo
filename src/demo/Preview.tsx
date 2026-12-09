@@ -267,9 +267,7 @@ export function DemoPreview({ example }: { example: string }) {
                   />
                 </>
               }
-            >
-              <Input label="发布说明" placeholder="输入本次更新内容" />
-            </Dialog>
+            />
             <span className="preview-note" aria-live="polite">
               已确认 {actionCount} 次
             </span>

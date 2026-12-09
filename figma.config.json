@@ -1,6 +1,10 @@
 {
   "codeConnect": {
-    "include": ["src/components/Button/Button.figma.ts"],
+    "include": [
+      "src/components/Button/Button.figma.ts",
+      "src/components/Dialog/Dialog.figma.ts",
+      "src/components/Dialog/DialogBody.figma.ts"
+    ],
     "label": "React",
     "language": "jsx"
   }

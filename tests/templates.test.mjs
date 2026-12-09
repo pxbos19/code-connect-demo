@@ -54,13 +54,16 @@ const defaults = {
   Type: 'Card',
   Heading: '发布这个项目？',
   Body: '这里是 SDS 对话框正文。',
+  Dismissible: true,
 }
 
 // Local fixtures exercise public template calls; they do not simulate Figma rendering.
+let nextInstanceId = 0
 class Instance {
   constructor(template, name = template, props = {}, children = [], swap) {
     Object.assign(this, {
       type: 'INSTANCE',
+      id: `instance-${++nextInstanceId}`,
       template,
       name,
       props: { ...defaults, ...props },
@@ -84,21 +87,33 @@ class Instance {
   getInstanceSwap() {
     return this.swap
   }
-  findLayers(predicate) {
+  getSlot(name) {
+    this.requestedSlots ??= []
+    this.requestedSlots.push(name)
+    return this.slots?.[name]
+  }
+  findLayers(predicate, options = {}) {
     const found = []
-    const visit = (children) => {
+    const visit = (children, path = []) => {
       for (const node of children) {
-        if (predicate(node)) found.push(node)
-        if (node.children && node.type !== 'INSTANCE') visit(node.children)
+        if (
+          predicate(node) &&
+          (options.path ?? []).every((name) => path.includes(name))
+        ) found.push(node)
+        if (
+          node.children &&
+          (node.type !== 'INSTANCE' || options.traverseInstances)
+        ) visit(node.children, [...path, node.name])
       }
     }
     visit(this.children)
     return found
   }
-  findInstance(name) {
+  findInstance(name, options) {
     return (
       this.findLayers(
-        (node) => node.type === 'INSTANCE' && node.name === name
+        (node) => node.type === 'INSTANCE' && node.name === name,
+        options
       )[0] ?? { type: 'ERROR' }
     )
   }
@@ -164,6 +179,7 @@ function flatten(sections) {
         for (const statement of item.nestedImports ?? []) imports.add(statement)
         if (item.type === 'CODE') return item.code
         if (item.type === 'INSTANCE') return '<span data-unconnected="true" />'
+        if (item.type === 'SLOT') return `<span data-figma-slot="${item.propertyName}" />`
         throw new Error(`Unexpected section ${item.type}`)
       })
       .join('')
@@ -181,13 +197,25 @@ function buttonFixture(label, props = {}, layerName = '按钮名称') {
 
 function fixture(key, type = 'Card') {
   const group = new Instance(null, 'Button Group', {}, [
-    buttonFixture('确认'),
-    buttonFixture('取消'),
+    new Instance(null, 'Button'),
+    new Instance(null, 'Button'),
   ])
-  const body = new Instance('DialogBody', 'Dialog Body', { Type: type }, [
-    group,
-  ])
-  if (key === 'Dialog') return new Instance(key, key, {}, [body])
+  const button = buttonFixture('按钮')
+  const body = new Instance('DialogBody', 'Dialog Body', { Type: type }, [group, button])
+  const slotName = type === 'Sheet' ? 'Slot 2' : 'Slot'
+  body.slots = {
+    [slotName]: Object.assign([{ type: 'SLOT', propertyName: slotName }], {
+      connectedInstances: [button],
+    }),
+  }
+  if (key === 'Dialog') {
+    // The real wrapper contains an SDS Dialog instance, whose library Body
+    // is different from the locally connected DialogBody component set.
+    body.template = null
+    return new Instance(key, key, {}, [
+      new Instance(null, 'Dialog', {}, [body]),
+    ])
+  }
   if (key === 'DialogBody') return body
   if (key === 'Button') return buttonFixture('提交 "测试"')
   if (key === 'ButtonSwap')
@@ -206,11 +234,12 @@ test('官方 CLI 解析当前单文件与 SDS Icon 批量模板', async () => {
       root
     )
     assert.equal(doc.templateData.isParserless, true)
-    if (example.id === 'Button') {
+    const connectedNodes = { Button: '1-30', Dialog: '9-588', DialogBody: '9-488' }
+    if (example.id in connectedNodes) {
       const url = new URL(doc.figmaNode)
       assert.equal(url.hostname, 'www.figma.com')
       assert.equal(url.pathname.split('/')[2], 'JUw11jdWsS2ucmGDwhemqo')
-      assert.equal(url.searchParams.get('node-id'), '1-30')
+      assert.equal(url.searchParams.get('node-id'), connectedNodes[example.id])
     } else {
       assert.ok(doc.figmaNode.startsWith('FIGMA_'))
     }
@@ -325,28 +354,90 @@ test('按钮动态使用 SDS 子图标模板，隐藏时省略 icon 属性', () 
   )
 })
 
-test('对话框按 SDS 属性生成 Card / Sheet、正文与按钮', () => {
+test('两个 Dialog 模板映射真实 SDS 属性，外层跨库实例读取 Body', () => {
   for (const [type, codeType] of [
     ['Card', 'card'],
     ['Sheet', 'sheet'],
   ]) {
-    const rendered = flatten(execute('Dialog', fixture('Dialog', type)).example)
-    assert.match(rendered.code, /<Dialog open/)
-    assert.ok(rendered.code.includes(`type="${codeType}"`))
-    assert.match(rendered.code, /heading=/)
-    assert.match(rendered.code, /body=/)
-    assert.match(rendered.code, /SDS 对话框正文/)
-    assert.match(rendered.code, /label=\{"确认"\}/)
-    assert.match(rendered.code, /label=\{"取消"\}/)
+    for (const key of ['Dialog', 'DialogBody']) {
+      for (const Dismissible of [true, false]) {
+        const instance = fixture(key, type)
+        const body = key === 'Dialog' ? instance.children[0].children[0] : instance
+        const heading = '标题 "测试"\n第二行'
+        const text = '正文 "内容"\n第二行'
+        body.props = { Type: type, Heading: heading, Body: text, Dismissible }
+        if (key === 'Dialog') {
+          body.executeTemplate = () => {
+            throw new Error('The nested library Body is not the local Body mapping')
+          }
+        }
+        const rendered = flatten(execute(key, instance).example)
+        assert.match(rendered.code, /<Dialog open/)
+        assert.ok(rendered.code.includes(`type="${codeType}"`))
+        assert.ok(rendered.code.includes(`heading={${JSON.stringify(heading)}}`))
+        assert.ok(rendered.code.includes(`body={${JSON.stringify(text)}}`))
+        assert.ok(rendered.code.includes(`dismissible={${Dismissible}}`))
+        const slotName = type === 'Sheet' ? 'Slot 2' : 'Slot'
+        assert.match(rendered.code, /label=\{"按钮"\}/)
+        assert.match(rendered.code, /<Dialog[\s\S]*>\s*<Button[\s\S]*<\/Dialog>$/)
+        assert.deepEqual(body.requestedSlots, [slotName])
+        assert.match(rendered.code, /actions=\{<>/)
+        assert.equal((rendered.code.match(/data-unconnected/g) ?? []).length, 2)
+        assert.doesNotMatch(rendered.code, /data-figma-slot|\[object Object\]|undefined/)
+        assert.ok(rendered.imports.some((value) => value.includes('{ Dialog }')))
+        assert.ok(rendered.imports.some((value) => value.includes('{ Button }')))
+      }
+    }
   }
   assert.doesNotThrow(() => execute('Dialog', new Instance('Dialog')))
   assert.doesNotThrow(() => execute('DialogBody', new Instance('DialogBody')))
-  const instance = fixture('DialogBody')
-  instance.children[0].children.push(new Instance(null, 'Unconnected'))
-  assert.match(
-    flatten(execute('DialogBody', instance).example).code,
-    /data-unconnected/
-  )
+  for (const key of ['Dialog', 'DialogBody']) {
+    const instance = fixture(key)
+    const body = key === 'Dialog' ? instance.children[0].children[0] : instance
+    body.slots = undefined
+    body.children = []
+    assert.match(flatten(execute(key, instance).example).code, /onClose=\{\(\) => \{\}\} \/>$/)
+  }
+})
+
+test('Slot 动态展开多个已关联子组件，保留导入、顺序及属性更新', () => {
+  for (const key of ['Dialog', 'DialogBody']) {
+    for (const type of ['Card', 'Sheet']) {
+      const instance = fixture(key, type)
+      const body = key === 'Dialog' ? instance.children[0].children[0] : instance
+      const slotName = type === 'Sheet' ? 'Slot 2' : 'Slot'
+      const button = buttonFixture('确认 "修改"\n继续', { variant: 'danger', Size: '40px' })
+      button.name = '重命名后的按钮'
+      const tag = new Instance('Tag', '任意实例名', { label: '审核中', 颜色: '绿色' })
+      body.slots[slotName].connectedInstances = [tag, button]
+      const rendered = flatten(execute(key, instance).example)
+      assert.ok(rendered.code.indexOf('<Tag') < rendered.code.indexOf('<Button'))
+      assert.ok(rendered.code.includes(`label={${JSON.stringify('确认 "修改"\n继续')}}`))
+      assert.match(rendered.code, /variant="danger" size="lg"/)
+      assert.match(rendered.code, /label=\{"审核中"\}/)
+      assert.ok(rendered.imports.some((value) => value.includes('{ Tag }')))
+      assert.ok(rendered.imports.some((value) => value.includes('{ Button }')))
+      assert.doesNotMatch(rendered.code, /data-figma-slot|\[object Object\]|undefined/)
+      body.slots[slotName].connectedInstances = []
+      assert.doesNotMatch(flatten(execute(key, instance).example).code, /<Tag|<Button|data-figma-slot/)
+    }
+  }
+})
+
+test('Button Group 已作为 Slot 子组件展开时不重复生成 actions', () => {
+  for (const key of ['Dialog', 'DialogBody']) {
+    const instance = fixture(key)
+    const body = key === 'Dialog' ? instance.children[0].children[0] : instance
+    const group = body.children[0]
+    group.executeTemplate = () => ({
+      example: [{ type: 'CODE', code: '<div data-connected-group="true" />' }],
+    })
+    body.slots.Slot.connectedInstances.unshift(group)
+    const rendered = flatten(execute(key, instance).example)
+    assert.equal((rendered.code.match(/data-connected-group/g) ?? []).length, 1)
+    assert.match(rendered.code, /<Button/)
+    assert.doesNotMatch(rendered.code, /actions=|data-unconnected|data-figma-slot/)
+  }
 })
 
 test('Input 数字转换保留回退值', () => {

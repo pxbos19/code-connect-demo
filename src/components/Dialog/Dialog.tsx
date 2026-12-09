@@ -8,8 +8,10 @@ export type DialogProps = {
   open: boolean
   onClose: () => void
   type?: 'card' | 'sheet'
+  dismissible?: boolean
   heading: string
   body?: string
+  /** Slot / Slot 2 内已关联的子组件，显示在标题与正文之后。 */
   children?: ReactNode
   actions?: ReactNode
 }
@@ -18,13 +20,13 @@ export function Dialog({
   open,
   onClose,
   type = 'card',
+  dismissible = true,
   heading,
   body,
   children,
   actions,
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
-  const headingId = useId()
   const bodyId = useId()
 
   useEffect(() => {
@@ -38,30 +40,30 @@ export function Dialog({
     <dialog
       ref={ref}
       className={`dialog dialog-type-${type}`}
-      aria-labelledby={headingId}
+      aria-label={heading}
       aria-describedby={body ? bodyId : undefined}
       onCancel={(event) => {
         event.preventDefault()
-        onClose()
+        if (dismissible) onClose()
       }}
     >
-      <button
-        type="button"
-        className="dialog-close"
-        aria-label="关闭对话框"
-        onClick={onClose}
-      >
-        <IconX />
-      </button>
-      <h2 id={headingId} className="dialog-title">
-        {heading}
-      </h2>
+      {dismissible && (
+        <button
+          type="button"
+          className="dialog-close"
+          aria-label="关闭对话框"
+          onClick={onClose}
+        >
+          <IconX />
+        </button>
+      )}
+      <h2 className="dialog-title">{heading}</h2>
       {body && (
         <p id={bodyId} className="dialog-description">
           {body}
         </p>
       )}
-      {children && <div className="dialog-body">{children}</div>}
+      {children != null && <div className="dialog-body">{children}</div>}
       {actions && <footer className="dialog-actions">{actions}</footer>}
     </dialog>
   )

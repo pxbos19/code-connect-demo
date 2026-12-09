@@ -198,46 +198,53 @@
       "title": "SDS 设计稿的外层节点",
       "file": "src/components/Dialog/Dialog.figma.ts",
       "kind": "react",
-      "description": "读取设计稿中的 Dialog Body，生成同一个简单 Dialog 组件的使用代码。",
+      "description": "已关联 9:588；跨过内部 SDS Dialog 实例读取 Dialog Body，将 Slot 内已关联组件展开为本地 Dialog 的子组件。",
       "apis": [
         "findInstance",
-        "executeTemplate",
-        "嵌套模板"
+        "getEnum",
+        "getString",
+        "getBoolean",
+        "getSlot",
+        "connectedInstances",
+        "executeTemplate"
       ],
       "properties": [],
       "layers": [
-        "设计稿结构：Dialog → Dialog Body；代码端只有一个 Dialog 组件"
+        "设计稿结构：本地 Dialog → SDS Dialog 实例 → SDS Dialog Body 实例",
+        "内部库 Body 与本地 9:488 不同，模板直接读取其属性"
       ],
-      "requires": [
-        "DialogBody"
-      ]
+      "requires": []
     },
     {
       "id": "DialogBody",
       "component": "Dialog",
-      "title": "标题、正文与类型",
+      "title": "标题、类型、关闭开关与 Slot",
       "file": "src/components/Dialog/DialogBody.figma.ts",
       "kind": "react",
-      "description": "Type、Heading、Body 映射到 type、heading、body，按钮放在 actions 参数中。",
+      "description": "已关联 9:488；Card 的 Slot、Sheet 的 Slot 2 中已关联的组件展开为 children，默认标题和正文保留在 props 中。",
       "apis": [
         "getEnum",
         "getString",
-        "findInstance",
-        "findLayers",
+        "getBoolean",
+        "getSlot",
+        "connectedInstances",
         "executeTemplate"
       ],
       "properties": [
         "Type · VARIANT · Card / Sheet",
         "Heading · TEXT",
-        "Body · TEXT"
+        "Body · TEXT",
+        "Dismissible · BOOLEAN",
+        "Slot · SLOT · Card 内容",
+        "Slot 2 · SLOT · Sheet 内容"
       ],
       "layers": [
-        "Dialog Body → Button Group → Button 实例",
-        "这里是普通嵌套组件，不要求设计提供 SLOT 属性"
+        "两个 Slot 都包含默认标题、正文和 Button Group，属于整个内容区域",
+        "直接放入 Slot 且已关联的子组件通过 executeTemplate 展开为 JSX",
+        "标题与正文由 heading / body 显示，默认按钮组通过 actions 保留",
+        "SDS 未关联的默认按钮仍显示组件引用；普通文字和 Frame 不会自动转成 JSX"
       ],
-      "requires": [
-        "Button"
-      ]
+      "requires": []
     },
     {
       "id": "Icon",
