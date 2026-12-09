@@ -102,6 +102,13 @@ class Instance {
       )[0] ?? { type: 'ERROR' }
     )
   }
+  findText(name) {
+    return (
+      this.findLayers(
+        (node) => node.type === 'TEXT' && node.name === name
+      )[0] ?? { type: 'ERROR' }
+    )
+  }
   executeTemplate() {
     return sources.has(this.template)
       ? execute(this.template, this)
@@ -163,16 +170,26 @@ function flatten(sections) {
   return { code: visit(sections), imports: [...imports] }
 }
 
+function buttonFixture(label, props = {}, layerName = '按钮名称') {
+  const instance = new Instance('Button', 'Button', {}, [
+    { type: 'TEXT', name: layerName, textContent: label },
+  ])
+  // Only properties exposed by the real Figma component set are available.
+  instance.props = { State: 'Normal', Size: '32px', variant: 'primary', ...props }
+  return instance
+}
+
 function fixture(key, type = 'Card') {
   const group = new Instance(null, 'Button Group', {}, [
-    new Instance('Button', 'Confirm', { Label: '确认' }),
-    new Instance('Button', 'Cancel', { Label: '取消', Variant: 'Secondary' }),
+    buttonFixture('确认'),
+    buttonFixture('取消'),
   ])
   const body = new Instance('DialogBody', 'Dialog Body', { Type: type }, [
     group,
   ])
   if (key === 'Dialog') return new Instance(key, key, {}, [body])
   if (key === 'DialogBody') return body
+  if (key === 'Button') return buttonFixture('提交 "测试"')
   if (key === 'ButtonSwap')
     return new Instance(key, key, {}, [], new Instance('Icon'))
   return new Instance(key)
@@ -189,7 +206,14 @@ test('官方 CLI 解析当前单文件与 SDS Icon 批量模板', async () => {
       root
     )
     assert.equal(doc.templateData.isParserless, true)
-    assert.ok(doc.figmaNode.startsWith('FIGMA_'))
+    if (example.id === 'Button') {
+      const url = new URL(doc.figmaNode)
+      assert.equal(url.hostname, 'www.figma.com')
+      assert.equal(url.pathname.split('/')[2], 'JUw11jdWsS2ucmGDwhemqo')
+      assert.equal(url.searchParams.get('node-id'), '1-30')
+    } else {
+      assert.ok(doc.figmaNode.startsWith('FIGMA_'))
+    }
   }
   for (const batch of batches) {
     const docs = await parseBatchFile(
@@ -260,6 +284,31 @@ test('嵌套与批量模板输出通过实际 React 组件 Props 类型检查', 
       getNewLine: () => '\n',
     })
   )
+})
+
+test('Button 映射真实设计稿的全部变体，并兼容两种文字图层名', () => {
+  const label = '提交 "审核"\n继续'
+  for (const variant of ['primary', 'danger']) {
+    for (const [Size, size] of [['28px', 'sm'], ['32px', 'md'], ['40px', 'lg']]) {
+      for (const State of ['Normal', 'Hover', 'Press', 'Focus', 'Disable']) {
+        const layerName = State === 'Focus' && Size === '32px' && variant === 'primary'
+          ? '按钮'
+          : '按钮名称'
+        const instance = buttonFixture(label, { State, Size, variant }, layerName)
+        const result = execute('Button', instance)
+        const code = flatten(result.example).code
+        assert.ok(code.includes('label={' + JSON.stringify(label) + '}'))
+        assert.ok(code.includes('variant="' + variant + '"'))
+        assert.ok(code.includes('size="' + size + '"'))
+        assert.equal(/\bdisabled\b/.test(code), State === 'Disable')
+        assert.doesNotMatch(code, /loading|undefined|\[object Object\]/)
+        assert.equal(result.metadata.props.label, label)
+      }
+    }
+  }
+  const instance = buttonFixture('')
+  instance.children = []
+  assert.match(flatten(execute('Button', instance).example).code, /label=\{""\}/)
 })
 
 test('按钮动态使用 SDS 子图标模板，隐藏时省略 icon 属性', () => {
