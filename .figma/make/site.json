@@ -1,0 +1,10 @@
+{
+  "description": "Bootstraps imported web projects for live preview and deployment, helping developers verify their app is set up correctly before publishing.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
